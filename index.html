@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Avis officiel pour Nour 🤍</title>
+<style>
+  :root {
+    --rose: #ff6ba6;
+    --rose-clair: #ffd6e8;
+    --violet: #7b5cff;
+    --or: #ffcf4d;
+    --or-fonce: #d9a40a;
+    --rouge: #ff4d57;
+    --vert: #2bbf7a;
+    --texte: #2a1f3d;
+    --carte: #ffffff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: var(--texte);
+    min-height: 100vh;
+    background: linear-gradient(135deg, #ffe3f1, #efe6ff 45%, #e6f7ff);
+    background-size: 400% 400%;
+    animation: fond 18s ease infinite;
+    overflow-x: hidden;
+  }
+
+  @keyframes fond {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  canvas#confetti {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  .wrap {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 48px 22px 90px;
+  }
+
+  /* ---------- HERO ---------- */
+  .hero {
+    text-align: center;
+    margin-bottom: 34px;
+    animation: monte 0.8s ease both;
+  }
+  .badge {
+    display: inline-block;
+    background: rgba(123, 92, 255, 0.12);
+    color: var(--violet);
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 7px 16px;
+    border-radius: 999px;
+    margin-bottom: 18px;
+  }
+  .hero h1 {
+    font-size: clamp(30px, 7vw, 50px);
+    line-height: 1.1;
+    background: linear-gradient(120deg, var(--rose), var(--violet));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 12px;
+  }
+  .hero p {
+    font-size: clamp(15px, 4vw, 18px);
+    color: #5c5170;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+
+  /* ---------- CARTE PRINCIPALE ---------- */
+  .carte {
+    background: var(--carte);
+    border-radius: 26px;
+    padding: 36px 28px;
+    box-shadow: 0 24px 60px -20px rgba(123, 92, 255, 0.35);
+    text-align: center;
+    animation: monte 0.8s 0.1s ease both;
+  }
+
+  .bulle {
+    font-size: 17px;
+    color: #6b6080;
+    margin-bottom: 6px;
+  }
+
+  .annee-box {
+    position: relative;
+    display: inline-block;
+    margin: 10px auto 6px;
+  }
+  .annee {
+    font-size: clamp(72px, 22vw, 130px);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: 2px;
+    transition: color 0.4s;
+  }
+  .annee.fausse { color: #b9b1cc; }
+
+  /* trait qui barre le 2002 */
+  .barre {
+    position: absolute;
+    top: 52%;
+    left: -6%;
+    width: 0;
+    height: 9px;
+    background: var(--rouge);
+    border-radius: 6px;
+    transform: rotate(-8deg);
+    box-shadow: 0 2px 8px rgba(255, 77, 87, 0.5);
+  }
+  .barre.actif { animation: barrer 0.5s 0.3s ease forwards; }
+  @keyframes barrer { to { width: 112%; } }
+
+  .verdict { min-height: 26px; margin-top: 4px; font-weight: 700; }
+  .verdict .ko { color: var(--rouge); }
+  .verdict .ok { color: var(--vert); }
+
+  .btn {
+    margin-top: 26px;
+    border: none;
+    cursor: pointer;
+    font-size: 18px;
+    font-weight: 800;
+    color: #fff;
+    padding: 16px 34px;
+    border-radius: 999px;
+    background: linear-gradient(120deg, var(--rose), var(--violet));
+    box-shadow: 0 12px 30px -8px rgba(123, 92, 255, 0.6);
+    transition: transform 0.15s, box-shadow 0.15s, opacity 0.3s;
+  }
+  .btn:hover { transform: translateY(-2px) scale(1.02); }
+  .btn:active { transform: translateY(0) scale(0.98); }
+  .btn:disabled { cursor: default; }
+
+  /* tampon VERIFIE */
+  .tampon {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%) rotate(-16deg) scale(0);
+    border: 5px solid var(--vert);
+    color: var(--vert);
+    font-weight: 900;
+    font-size: 26px;
+    letter-spacing: 3px;
+    padding: 8px 18px;
+    border-radius: 12px;
+    text-transform: uppercase;
+    opacity: 0.92;
+    pointer-events: none;
+    text-shadow: 0 1px 0 rgba(255,255,255,0.6);
+  }
+  .tampon.actif { animation: tamponner 0.5s 0.2s cubic-bezier(.2,1.6,.4,1) forwards; }
+  @keyframes tamponner {
+    0%   { transform: translate(-50%, -50%) rotate(-16deg) scale(2.4); opacity: 0; }
+    100% { transform: translate(-50%, -50%) rotate(-16deg) scale(1);   opacity: 0.92; }
+  }
+
+  /* ---------- SECTION REVELEE ---------- */
+  .revele {
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition: max-height 1s ease, opacity 1s ease;
+  }
+  .revele.ouvert {
+    max-height: 4000px;
+    opacity: 1;
+  }
+
+  .vraie-date {
+    margin: 30px 0 8px;
+    text-align: center;
+  }
+  .vraie-date .label {
+    font-size: 14px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--violet);
+    font-weight: 700;
+  }
+  .vraie-date .date {
+    font-size: clamp(28px, 8vw, 46px);
+    font-weight: 900;
+    background: linear-gradient(120deg, var(--or-fonce), var(--rose));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .compteur {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin: 24px 0;
+  }
+  .cell {
+    background: linear-gradient(160deg, #fff, #fbf3ff);
+    border: 1px solid #f0e6ff;
+    border-radius: 16px;
+    padding: 14px 6px;
+    text-align: center;
+    box-shadow: 0 8px 20px -14px rgba(123,92,255,0.6);
+  }
+  .cell b {
+    display: block;
+    font-size: clamp(20px, 6vw, 30px);
+    color: var(--violet);
+    font-variant-numeric: tabular-nums;
+  }
+  .cell span {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #8a7fa3;
+  }
+  @media (max-width: 460px) {
+    .compteur { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  /* certificat */
+  .certif {
+    margin-top: 18px;
+    border: 2px dashed var(--or-fonce);
+    border-radius: 18px;
+    padding: 22px 20px;
+    background: repeating-linear-gradient(45deg, #fffdf5, #fffdf5 12px, #fffaf0 12px, #fffaf0 24px);
+    position: relative;
+  }
+  .certif h3 {
+    text-align: center;
+    color: var(--or-fonce);
+    letter-spacing: 1px;
+    margin-bottom: 14px;
+    font-size: 18px;
+  }
+  .ligne {
+    display: flex;
+    justify-content: space-between;
+    padding: 9px 2px;
+    border-bottom: 1px dotted #e3d4a8;
+    font-size: 15px;
+  }
+  .ligne:last-child { border-bottom: none; }
+  .ligne span:first-child { color: #8a7d5a; }
+  .ligne span:last-child { font-weight: 700; }
+  .certif .sceau {
+    text-align: center;
+    margin-top: 14px;
+    font-size: 13px;
+    color: #a08a4a;
+    font-style: italic;
+  }
+
+  /* faits rigolos */
+  .faits {
+    margin-top: 22px;
+    display: grid;
+    gap: 12px;
+  }
+  .fait {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    background: #fff;
+    border-radius: 14px;
+    padding: 14px 16px;
+    box-shadow: 0 8px 22px -16px rgba(123,92,255,0.6);
+    font-size: 15px;
+  }
+  .fait .ico { font-size: 26px; flex-shrink: 0; }
+
+  .mot-fin {
+    margin-top: 28px;
+    text-align: center;
+    font-size: 16px;
+    color: #5c5170;
+    line-height: 1.6;
+  }
+  .mot-fin strong { color: var(--rose); }
+
+  .rejouer {
+    display: block;
+    margin: 22px auto 0;
+    background: none;
+    border: none;
+    color: var(--violet);
+    text-decoration: underline;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  @keyframes monte {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .secoue { animation: secoue 0.45s ease; }
+  @keyframes secoue {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-9px) rotate(-2deg); }
+    40% { transform: translateX(9px) rotate(2deg); }
+    60% { transform: translateX(-6px); }
+    80% { transform: translateX(6px); }
+  }
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+
+<div class="wrap">
+
+  <div class="hero">
+    <span class="badge">Registre officiel des naissances</span>
+    <h1>Un instant, Nour… 🤔</h1>
+    <p>On m'a rapporté que tu te promènes en disant que tu es née en <b>2002</b>.
+       Une petite vérification s'impose. Appuie sur le bouton.</p>
+  </div>
+
+  <div class="carte">
+    <p class="bulle">Année que tu crois être la tienne :</p>
+
+    <div class="annee-box">
+      <div class="annee fausse" id="annee">2002</div>
+      <div class="barre" id="barre"></div>
+      <div class="tampon" id="tampon">Erreur</div>
+    </div>
+
+    <div class="verdict" id="verdict"></div>
+
+    <button class="btn" id="btn" onclick="reveler()">🔍 Vérifier ma vraie date</button>
+
+    <!-- ZONE REVELEE -->
+    <div class="revele" id="revele">
+
+      <div class="vraie-date">
+        <div class="label">Date de naissance authentique ✓</div>
+        <div class="date">19 mars 2003</div>
+      </div>
+
+      <div class="compteur" id="compteur">
+        <div class="cell"><b id="ans">0</b><span>ans</span></div>
+        <div class="cell"><b id="jours">0</b><span>jours</span></div>
+        <div class="cell"><b id="heures">0</b><span>heures</span></div>
+        <div class="cell"><b id="secondes">0</b><span>secondes</span></div>
+      </div>
+
+      <div class="certif">
+        <h3>📜 CERTIFICAT DE NAISSANCE (le vrai)</h3>
+        <div class="ligne"><span>Prénom</span><span>Nour</span></div>
+        <div class="ligne"><span>Date de naissance</span><span>19 / 03 / 2003</span></div>
+        <div class="ligne"><span>Jour de la semaine</span><span id="jourSemaine">—</span></div>
+        <div class="ligne"><span>Signe astro</span><span>Poissons ♓</span></div>
+        <div class="ligne"><span>Âge réel</span><span id="ageReel">—</span></div>
+        <div class="ligne"><span>Année prétendue</span><span style="color:var(--rouge)">2002 ❌</span></div>
+        <div class="sceau">Document infalsifiable. Toute tentative de rajeunissement de 1 an est vaine. 🤍</div>
+      </div>
+
+      <div class="faits">
+        <div class="fait"><span class="ico">🎂</span>
+          <div>Tu n'as pas un an de plus : tu as un an de <b>moins</b> que tu le prétendais. De rien.</div></div>
+        <div class="fait"><span class="ico">♓</span>
+          <div>Née le 19 mars, tu es <b>Poissons</b> — sensible, créative… et apparemment un peu flou sur les dates. 😄</div></div>
+        <div class="fait"><span class="ico">🩺</span>
+          <div>Future docteure qui révise la gériatrie mais qui oublie sa propre année de naissance ? On note. 📋</div></div>
+        <div class="fait"><span class="ico">⏳</span>
+          <div id="faitJours">Ça fait un sacré paquet de jours que tu existes (compteur ci-dessus à l'appui).</div></div>
+      </div>
+
+      <div class="mot-fin">
+        Verdict final : <strong>née le 19 mars 2003</strong>, pas en 2002. 💅<br>
+        Affaire classée. Bon anniversaire (à la bonne année cette fois) 🎉🤍
+      </div>
+
+      <button class="rejouer" onclick="rejouer()">↺ Refaire la vérification</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const NAISSANCE = new Date(2003, 2, 19, 0, 0, 0); // 19 mars 2003 (mois 0-indexé)
+  const jours = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+  let timer = null;
+
+  function reveler() {
+    const annee = document.getElementById("annee");
+    const verdict = document.getElementById("verdict");
+    const btn = document.getElementById("btn");
+
+    btn.disabled = true;
+    btn.style.opacity = "0.5";
+    verdict.innerHTML = '<span class="ko">Analyse du registre national…</span>';
+
+    // 1) le 2002 tremble et vire au rouge
+    annee.classList.add("secoue");
+    annee.style.color = "var(--rouge)";
+
+    // 2) on barre le faux + tampon ERREUR
+    setTimeout(() => {
+      document.getElementById("barre").classList.add("actif");
+      const t = document.getElementById("tampon");
+      t.textContent = "Erreur";
+      t.style.color = "var(--rouge)";
+      t.style.borderColor = "var(--rouge)";
+      t.classList.add("actif");
+      verdict.innerHTML = '<span class="ko">2002 ? Faux. Donnée incorrecte détectée ⚠️</span>';
+    }, 600);
+
+    // 3) bascule vers le vrai 2003 + tampon VERIFIE + confettis
+    setTimeout(() => {
+      document.getElementById("barre").classList.remove("actif");
+      document.getElementById("barre").style.width = "0";
+      annee.textContent = "2003";
+      annee.style.color = "var(--or-fonce)";
+      annee.classList.remove("secoue");
+
+      const t = document.getElementById("tampon");
+      t.classList.remove("actif");
+      void t.offsetWidth; // reflow pour relancer l'anim
+      t.textContent = "Vérifié ✓";
+      t.style.color = "var(--vert)";
+      t.style.borderColor = "var(--vert)";
+      t.classList.add("actif");
+
+      verdict.innerHTML = '<span class="ok">Correction : tu es née en 2003 ✅</span>';
+
+      document.getElementById("revele").classList.add("ouvert");
+      remplirInfos();
+      demarrerCompteur();
+      feteConfetti();
+    }, 1700);
+  }
+
+  function remplirInfos() {
+    document.getElementById("jourSemaine").textContent = jours[NAISSANCE.getDay()];
+    document.getElementById("ageReel").textContent = calculerAge() + " ans";
+  }
+
+  function calculerAge() {
+    const n = new Date();
+    let age = n.getFullYear() - NAISSANCE.getFullYear();
+    const m = n.getMonth() - NAISSANCE.getMonth();
+    if (m < 0 || (m === 0 && n.getDate() < NAISSANCE.getDate())) age--;
+    return age;
+  }
+
+  function demarrerCompteur() {
+    if (timer) clearInterval(timer);
+    const tick = () => {
+      const diff = Date.now() - NAISSANCE.getTime();
+      const totalJours = Math.floor(diff / 86400000);
+      document.getElementById("ans").textContent = calculerAge();
+      document.getElementById("jours").textContent = totalJours.toLocaleString("fr-FR");
+      document.getElementById("heures").textContent = Math.floor(diff / 3600000).toLocaleString("fr-FR");
+      document.getElementById("secondes").textContent = Math.floor(diff / 1000).toLocaleString("fr-FR");
+      document.getElementById("faitJours").innerHTML =
+        "Tu existes depuis exactement <b>" + totalJours.toLocaleString("fr-FR") +
+        " jours</b>… mais bon, qui compte ? (le site, lui, oui). 😏";
+    };
+    tick();
+    timer = setInterval(tick, 1000);
+  }
+
+  function rejouer() {
+    if (timer) clearInterval(timer);
+    document.getElementById("revele").classList.remove("ouvert");
+    const annee = document.getElementById("annee");
+    annee.textContent = "2002";
+    annee.style.color = "";
+    document.getElementById("tampon").classList.remove("actif");
+    document.getElementById("verdict").innerHTML = "";
+    const btn = document.getElementById("btn");
+    btn.disabled = false;
+    btn.style.opacity = "1";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  /* ---------- Confettis (canvas, sans dépendance) ---------- */
+  function feteConfetti() {
+    const cv = document.getElementById("confetti");
+    const ctx = cv.getContext("2d");
+    cv.width = innerWidth; cv.height = innerHeight;
+    const couleurs = ["#ff6ba6", "#7b5cff", "#ffcf4d", "#2bbf7a", "#ff4d57", "#5cc8ff"];
+    const parts = [];
+    for (let i = 0; i < 160; i++) {
+      parts.push({
+        x: Math.random() * cv.width,
+        y: -20 - Math.random() * cv.height,
+        r: 5 + Math.random() * 7,
+        c: couleurs[(Math.random() * couleurs.length) | 0],
+        vy: 2 + Math.random() * 4,
+        vx: -2 + Math.random() * 4,
+        a: Math.random() * Math.PI,
+        va: -0.15 + Math.random() * 0.3
+      });
+    }
+    let frames = 0;
+    (function anim() {
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      parts.forEach(p => {
+        p.y += p.vy; p.x += p.vx; p.a += p.va;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.a);
+        ctx.fillStyle = p.c;
+        ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 0.6);
+        ctx.restore();
+      });
+      frames++;
+      if (frames < 280) requestAnimationFrame(anim);
+      else ctx.clearRect(0, 0, cv.width, cv.height);
+    })();
+  }
+
+  addEventListener("resize", () => {
+    const cv = document.getElementById("confetti");
+    cv.width = innerWidth; cv.height = innerHeight;
+  });
+</script>
+</body>
+</html>
